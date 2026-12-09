@@ -1,4 +1,4 @@
-# Dungeons & Dragons - Dragon's Lair
+#Dragon's Lair
 
 A small text-based RPG made in C++ for an Object-Oriented Programming (OOP) school project.
 
