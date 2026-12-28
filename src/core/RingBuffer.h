@@ -75,8 +75,8 @@ public:
     /*
     Vereiste 42: 42. dynamic memory removing (delete or kill children)
     Elke new[] uit de constructor krijgt hier zijn delete[]. Zonder deze regel lekt het
-    gevechtslog geheugen telkens als de speler een nieuw spel start. Qt-kinderen worden
-    met delete verwijderd in ShopDialog::rebuildOffers().
+    gevechtslog geheugen telkens als de speler een nieuw spel start. Ook Qt-kinderen
+    worden opgeruimd: ShopDialog::rebuildOffers() verwijdert de oude knoppen van de winkel.
 
     Vereiste 24: 24. at least 2 destructors (1/2)
     Deze destructor is nodig omdat RingBuffer zelf eigenaar is van ruw geheugen. De tweede
