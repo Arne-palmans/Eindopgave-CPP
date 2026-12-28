@@ -1,0 +1,262 @@
+@startuml UML_dragonlair
+title Dragon's Lair - UML Class Diagram
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+hide empty members
+
+package "Characters (dragonlair)" {
+  abstract class Creature {
+    -name : string
+    -maxHp : int
+    -hp : int
+    #Creature(name : string, health : int)
+    #Creature(other : Creature)
+    +{abstract} rollAttackDamage(dice : DiceRoller) : int
+    +receiveDamage(amount : int) : void
+    +heal(amount : int) : void
+    +longRest() : void
+    +isAlive() : bool
+    +getHp() : int
+    +setHp(hp : int) : void
+    +getMaxHp() : int
+    +getName() : string
+  }
+  class Adventurer {
+    -weapon : Weapon
+    -pouch : AdventurerPouch
+    +Adventurer(name : string)
+    +Adventurer(name, weapon, pouch)
+    +rollAttackDamage(dice : DiceRoller) : int
+    +equipWeapon(weapon : Weapon) : void
+    +getWeapon() : Weapon
+    +getPouch() : AdventurerPouch
+  }
+  abstract class Monster {
+    -goldReward : int
+    -kind : MonsterKind
+    #Monster(name, health, reward, kind)
+    +getGoldReward() : int
+    +getKind() : MonsterKind
+    +{abstract} clone() : unique_ptr<Monster>
+  }
+  class Kobold {
+    +rollAttackDamage(dice) : int
+    +clone() : unique_ptr<Monster>
+  }
+  class Hobgoblin {
+    +rollAttackDamage(dice) : int
+    +clone() : unique_ptr<Monster>
+  }
+  class AdultRedDragon {
+    +rollAttackDamage(dice) : int
+    +receiveDamage(amount : int) : void
+    +clone() : unique_ptr<Monster>
+  }
+}
+
+package "Items (dragonlair)" {
+  class Weapon {
+    -name : string
+    -damage : uint8_t
+    -price : int
+    +Weapon()
+    +Weapon(name, damage, price = 0)
+    +getName() : string
+    +getDamage() : int
+    +getPrice() : int
+  }
+  class AdventurerPouch {
+    -gold : int
+    -potions : uint8_t
+    +addGold(amount : int) : void
+    +spendGold(amount : int) : bool
+    +addPotion() : bool
+    +usePotion() : bool
+    +getGold() : int
+    +getPotions() : int
+  }
+}
+
+package "Game Logic (dragonlair)" {
+  class GameSession {
+    -currentRoom : uint8_t
+    -phase : GamePhase
+    +GameSession(heroName, dice)
+    +GameSession(snapshot, dice)
+    +enterDungeon() : void
+    +rest() : void
+    +buyWeapon(name) : PurchaseResult
+    +buyPotion() : PurchaseResult
+    +attack() : CombatRound
+    +drinkPotion() : CombatRound
+    +escape() : CombatRound
+    +createSnapshot() : GameSnapshot
+    +getPhase() : GamePhase
+  }
+  class Dungeon {
+    -monsters : vector<unique_ptr<Monster>>
+    +Dungeon()
+    +Dungeon(other : Dungeon)
+    +size() : int
+    +getMonster(room : int) : Monster
+  }
+  class Merchant {
+    -stock : vector<Weapon>
+    +findWeapon(name) : Weapon*
+    +buyWeapon(adventurer, name) : PurchaseResult
+    +buyPotion(adventurer) : PurchaseResult
+  }
+  class DiceRoller {
+    -generator : mt19937
+    +DiceRoller()
+    +DiceRoller(seed)
+    +roll(sides = 20) : int
+  }
+  class Combat {
+    +{static} performAttack(attacker, defender, dice) : AttackReport
+  }
+  class BattleOracle {
+    -simulations : int
+    +predict(adventurer, dungeon, room, cancelled) : Prediction
+  }
+  class "RingBuffer<T>" as RingBuffer {
+    -items : T*
+    -capacity : size_t
+    +RingBuffer()
+    +RingBuffer(capacity)
+    +RingBuffer(other)
+    +~RingBuffer()
+    +push(item : T) : void
+    +at(index) : T
+  }
+}
+
+package "Save System (dragonlair)" {
+  class SaveService {
+    -path : path
+    +saveGame(snapshot : GameSnapshot) : void
+    +loadGame() : GameSnapshot
+    +hasSave() : bool
+  }
+  class GameSnapshot <<struct>> {
+    +heroName : string
+    +weaponName : string
+    +currentRoom : int
+    +playerHp : int
+    +monsterHp : int
+    +gold : int
+    +potions : int
+  }
+  class SaveError
+  class "std::runtime_error" as RuntimeError
+}
+
+package "Console (dragonlair)" {
+  class ConsoleGame {
+    +ConsoleGame(input, output, savePath)
+    +run() : void
+  }
+}
+
+package "Qt Interface (dragonlair::gui)" {
+  class QApplication <<Qt>>
+  class QMainWindow <<Qt>>
+  class QOpenGLWidget <<Qt>>
+  class QDialog <<Qt>>
+  class QObject <<Qt>>
+  class QWidget <<Qt>>
+  class Application {
+    +run() : int
+  }
+  class GameWindow {
+    -onAttackClicked() : void <<slot>>
+    -onPotionClicked() : void <<slot>>
+    -onEscapeClicked() : void <<slot>>
+    -onShopClicked() : void <<slot>>
+    -onMonsterFaded() : void <<slot>>
+    -onPredictionReady(...) : void <<slot>>
+  }
+  class DungeonView {
+    +showMonster(kind : MonsterKind) : void
+    +playHeroAttack(report) : void
+    +playMonsterAttack(report) : void
+    +playMonsterDeath() : void
+    +monsterFaded() : void <<signal>>
+  }
+  class CombatOverlay {
+    +showDamage(report, onMonster, delay) : void
+  }
+  class ShopDialog {
+    +refresh(merchant, adventurer) : void
+    +weaponRequested(name) : void <<signal>>
+    +potionRequested() : void <<signal>>
+  }
+  class OracleWorker {
+    -thread : thread
+    -cancelled : atomic<bool>
+    +request(adventurer, dungeon, room) : void
+    +cancel() : void
+    +predictionReady(...) : void <<signal>>
+  }
+  class MonsterModel {
+    -parts : vector<ModelPart>
+  }
+  class PrimitiveMesh
+  class Animation
+}
+
+Creature <|-- Adventurer
+Creature <|-- Monster
+Monster <|-- Kobold
+Monster <|-- Hobgoblin
+Monster <|-- AdultRedDragon
+Adventurer "1" *-- "1" Weapon
+Adventurer "1" *-- "1" AdventurerPouch
+GameSession "1" *-- "1" Adventurer
+GameSession "1" *-- "1" Dungeon
+GameSession "1" *-- "1" Merchant
+GameSession "1" *-- "1" DiceRoller
+GameSession "1" *-- "1" RingBuffer : log
+Dungeon "1" *-- "4" Monster
+Merchant "1" *-- "0..*" Weapon : stock
+GameSession ..> Combat
+BattleOracle ..> Combat
+Combat ..> Creature
+GameSession ..> GameSnapshot
+SaveService ..> GameSnapshot
+SaveService ..> SaveError
+RuntimeError <|-- SaveError
+ConsoleGame "1" *-- "0..1" GameSession
+ConsoleGame "1" *-- "1" SaveService
+ConsoleGame ..> BattleOracle
+QApplication <|-- Application
+QMainWindow <|-- GameWindow
+QOpenGLWidget <|-- DungeonView
+QDialog <|-- ShopDialog
+QObject <|-- OracleWorker
+QWidget <|-- CombatOverlay
+Application ..> GameWindow
+GameWindow "1" *-- "0..1" GameSession
+GameWindow "1" *-- "1" SaveService
+GameWindow "1" *-- "1" DungeonView
+GameWindow "1" *-- "1" OracleWorker
+GameWindow ..> ShopDialog
+OracleWorker "1" *-- "1" BattleOracle
+DungeonView "1" *-- "1" CombatOverlay
+DungeonView "1" *-- "1" MonsterModel
+DungeonView "1" *-- "1" PrimitiveMesh
+DungeonView "1" *-- "3" Animation
+CombatOverlay "1" *-- "0..*" Animation
+
+note top of Creature
+  Vereiste 7: Base class
+  Vereiste 8: Abstract base class
+  Vereiste 9: Virtual functions
+end note
+note top of GameSession
+  Beheert het spelverloop en alle spelregels.
+  Console en Qt gebruiken dezelfde klasse.
+end note
+@enduml

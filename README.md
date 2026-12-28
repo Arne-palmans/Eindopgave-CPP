@@ -1,59 +1,119 @@
 # Dragon's Lair
 
-A small text-based RPG made in C++ for an Object-Oriented Programming (OOP) school project.
+A turn-based RPG in C++17 with a 3D dungeon, made for an Object-Oriented Programming (OOP) school
+project. You play an adventurer who fights through four rooms, buys better weapons with the gold
+of defeated monsters, and finally faces the Adult Red Dragon.
 
-## About the Game
-
-In Dragon's Lair, you play as an adventurer trying to defeat different monsters and eventually slay an Adult Red Dragon.
-
-You start with a basic weapon, some gold and a healing potion. By defeating monsters, you earn gold that can be used to buy better equipment.
+![The Adult Red Dragon breathes fire](docs/screenshot_draak.png)
 
 ## Features
 
-- Turn-based combat with dice rolls
-- Critical hits (Natural 20)
-- Different enemies: Kobold, Hobgoblin and Adult Red Dragon
-- Weapons and equipment upgrades
-- Gold and healing potions
-- Merchant shop
-- Tavern to restore HP
-- Escape mechanic during combat
-- Character status overview
+- 3D dungeon with animated monsters, drawn with OpenGL
+- Turn-based combat with dice rolls and critical hits (natural 20)
+- Kobolds, a Hobgoblin and an Adult Red Dragon that halves all damage
+- Merchant, tavern, healing potions and an escape roll
+- An oracle that simulates thousands of fights to predict your chances
+- Save games in JSON
+- The same game as a text version for the console
 
-## OOP Concepts
+## How to Build
 
-This project demonstrates the following OOP principles:
+Everything except Qt is included in this repository.
 
-- **Abstraction:** Shared combat functionality through Creature.
-- **Encapsulation:** Private attributes with controlled access.
-- **Inheritance:** Adventurer and Monster inherit from Creature.
-- **Polymorphism:** Different monsters have their own attack damage.
-- **Composition:** Adventurer contains a Weapon and AdventurerPouch.
-- **Base Class:** Creature contains shared character functionality.
-- **Abstract Base Class:** Creature uses a pure virtual function.
-- **Virtual Functions:** The Adult Red Dragon reduces incoming damage.
-- **Memory Management:** Smart pointers automatically manage monster objects.
+### Windows, from a clean PC
 
-A UML class diagram is included to show the relationships between the classes.
+1. Download the Qt Online Installer from <https://www.qt.io/download-qt-installer-oss> and log in
+   with a free Qt account.
+2. Choose **Custom Installation** and select:
+   - under **Qt**, the newest Qt 6 version (6.2 or later): **MinGW 64-bit**
+   - under **Build Tools** or **Developer and Designer Tools**: **MinGW 64-bit**, **CMake** and
+     **Ninja**
+   - **Qt Creator**, if it is not already selected
+3. Download this project: click **Code > Download ZIP** on GitHub and extract it, or run
+   `git clone https://github.com/Arne-palmans/Eindopgave-CPP.git`. Use a short path without
+   special characters, such as `C:\dev\Eindopgave-CPP`.
+4. Start Qt Creator, choose **File > Open File or Project** and open `CMakeLists.txt`.
+5. Select the **Desktop Qt 6 MinGW 64-bit** kit and click **Configure Project**.
+6. Pick a target with the monitor icon at the bottom left: `dragonlair` for the 3D game or
+   `dragonlair_console` for the text version.
+7. Press **Ctrl+R** to build and run.
 
-## How to Run
+For the console version, turn on **Projects > Run > Run in terminal**, so that you can type.
 
-1. Download or clone the repository.
-2. Open the project in Qt Creator or another C++ IDE.
-3. Make sure C++17 is enabled.
-4. Build and run the program.
-5. Enter your character's name and start playing.
+### Linux (Ubuntu 24.04)
 
-## Goal
+```bash
+sudo apt install build-essential cmake qt6-base-dev libgl1-mesa-dev
+cmake -S . -B build
+cmake --build build
+./build/dragonlair
+```
 
-Defeat all monsters, collect gold, upgrade your weapon and defeat the Adult Red Dragon to win the game.
+Without Qt 6, CMake shows a warning and only builds the console version and its tests.
 
-## Technologies
+### Running the tests
 
-- C++
-- Object-Oriented Programming
-- Qt Creator
-- C++ Standard Library
+In Qt Creator, use **Tools > Tests > Run All Tests**, or in a terminal:
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+The test plan is in [docs/TESTPLAN.md](docs/TESTPLAN.md).
+
+## How to Play
+
+| Action | Key |
+|---|---|
+| Enter the lair / Attack | 1 |
+| Visit merchant | 2 |
+| Rest at tavern / Try to escape | 3 |
+| Drink potion | 4 |
+| Save / Load | Ctrl+S / Ctrl+L |
+
+The dragon halves your damage, so save your gold for a better weapon. A failed escape gives the
+monster a free attack, and you can only save outside the lair.
+
+## Project Structure
+
+| Folder | Contents |
+|---|---|
+| `src/core` | Game rules, without any input or output |
+| `src/console` | Text version |
+| `src/gui` | Qt window and OpenGL view |
+| `tests` | Unit tests and GUI tests |
+| `docs` | Test plan, UML source and screenshots |
+| `third_party` | [nlohmann/json](https://github.com/nlohmann/json) 3.11.3 and [doctest](https://github.com/doctest/doctest) 2.4.11, both MIT licensed |
+
+## Vereisten
+
+De meeste vereisten staan als commentaar in de code bij de plaats waar ze worden toegepast. Zoek
+op `Vereiste X:`. Deze vereisten horen bij het hele project:
+
+**Vereiste 1: 1. UML diagram of the entire planned project**
+Het diagram toont alle klassen per onderdeel, met overerving, compositie en afhankelijkheden. De bron
+staat in [docs/UML_dragonlair.puml](docs/UML_dragonlair.puml) en kan met PlantUML opnieuw getekend
+worden.
+
+![UML class diagram](UML_dragonlair.png)
+
+**Vereiste 16: 16. one complete project that compiles and does not crash**
+Eén `CMakeLists.txt` bouwt het 3D-spel, de consoleversie en de tests. Een ontbrekende of beschadigde
+save game en foute invoer geven een melding in plaats van een crash; dat wordt automatisch getest.
+
+**Vereiste 17: 17. fully working project**
+Het spel is speelbaar van naam kiezen tot winst of verlies. De tests spelen beide eindes uit, in de
+console en door op de knoppen van het venster te klikken.
+
+**Vereiste 19: 19. correct files on git**
+Alleen broncode, tests, documentatie en de twee meegeleverde headers staan op git. `.gitignore` houdt
+buildmappen, persoonlijke Qt Creator-instellingen (`CMakeLists.txt.user`) en save games weg.
+
+**Vereiste 20: 20. working build manual as readme on GitHub (project must be possible to build from scratch on a clean PC)**
+Zie [How to Build](#how-to-build).
+
+**Vereiste 53: 53. test-driven development (= written test plan or unit tests)**
+Zie [docs/TESTPLAN.md](docs/TESTPLAN.md) en de map `tests`.
 
 ## Author
 
