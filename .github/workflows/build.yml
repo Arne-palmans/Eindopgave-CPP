@@ -1,0 +1,35 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.8.3
+          arch: win64_mingw
+          tools: tools_mingw1310
+          add-tools-to-path: true
+      - run: cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER="$env:IQTA_TOOLS/mingw1310_64/bin/g++.exe"
+      - run: cmake --build build
+      - run: |
+          $env:PATH = "$env:IQTA_TOOLS/mingw1310_64/bin;$env:PATH"
+          ctest --test-dir build --output-on-failure
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y qt6-base-dev libgl1-mesa-dev libgl1-mesa-dri xvfb
+      - run: cmake -S . -B build
+      - run: cmake --build build -j 4
+      - run: xvfb-run -a ctest --test-dir build --output-on-failure
