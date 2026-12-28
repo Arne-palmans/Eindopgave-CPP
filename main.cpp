@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <random>
 #include <limits>
+#include <optional>
 
 using namespace std;
 
@@ -20,13 +21,15 @@ int rollDice(int sides) {
 }
 
 // readChoice() leest een geheel getal van de gebruiker en retourneert het.
-int readChoice() {
+// Bij het einde van de invoer (EOF) is het resultaat leeg. Zo is -1 een gewone,
+// ongeldige keuze en geen geheime manier om altijd te ontsnappen.
+optional<int> readChoice() {
     int choice;
 
     // Blijf vragen totdat een geldig getal is ingevoerd.
     while (!(cin >> choice)) {
         if (cin.eof())
-            return -1;
+            return nullopt;
 
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -375,19 +378,19 @@ EncounterResult fight(Adventurer& adventurer, Monster& monster) {
         cout << "3) Try to escape\n";
         cout << "Choice: ";
 
-        int choice = readChoice();
+        optional<int> choice = readChoice();
 
-        if (choice == -1)
+        if (!choice)
             return EncounterResult::Escaped;
 
-        if (choice == 1) {
+        if (*choice == 1) {
             performAttack(adventurer, monster);
         }
-        else if (choice == 2) {
+        else if (*choice == 2) {
             if (!drinkPotion(adventurer))
                 continue;
         }
-        else if (choice == 3) {
+        else if (*choice == 3) {
             int escapeRoll = rollDice(20);
 
             if (escapeRoll >= 8) {
@@ -447,12 +450,12 @@ void visitMerchant(Adventurer& adventurer) {
         cout << "0) Leave\n";
         cout << "Choice: ";
 
-        int choice = readChoice();
+        optional<int> choice = readChoice();
 
-        if (choice == 0 || choice == -1)
+        if (!choice || *choice == 0)
             return;
 
-        switch (choice) {
+        switch (*choice) {
         case 1:
             buyWeapon(adventurer, longsword);
             break;
@@ -554,15 +557,15 @@ int main() {
         cout << "0) Quit\n";
         cout << "Choice: ";
 
-        int choice = readChoice();
+        optional<int> choice = readChoice();
 
-        if (choice == 0 || choice == -1) {
+        if (!choice || *choice == 0) {
             cout << "Adventure ended.\n";
             return 0;
         }
 
         //switch statement voor de keuzes van de speler in het dorp.
-        switch (choice) {
+        switch (*choice) {
         case 1: {
             EncounterResult result = fight(adventurer, monster);
 
