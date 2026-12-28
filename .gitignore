@@ -1,0 +1,13 @@
+# Buildmappen
+build*/
+cmake-build-*/
+
+# Persoonlijke instellingen van de IDE
+CMakeLists.txt.user*
+.qtcreator/
+.vscode/
+.vs/
+.idea/
+
+# Save games
+dragonlair_save.json
